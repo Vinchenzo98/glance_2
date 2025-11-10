@@ -4,6 +4,7 @@
 #include <functional>
 #include <atomic>
 #include <memory>
+#include <mutex>
 
 namespace audio {
 
@@ -46,6 +47,7 @@ private:
     PaStream* stream_;
     std::atomic<bool> isCapturing_;
     AudioCallback callback_;
+    std::mutex callbackMutex_;  // Protects callback_ from race conditions
 };
 
 } // namespace audio

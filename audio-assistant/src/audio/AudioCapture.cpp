@@ -1,8 +1,48 @@
 #include "AudioCapture.h"
 #include <iostream>
 #include <cstring>
+#include <mutex>
 
 namespace audio {
+
+// ============================================================================
+// PortAudio RAII Initialization Guard
+// ============================================================================
+namespace {
+    // Reference-counted PortAudio initialization
+    class PortAudioInitGuard {
+    public:
+        PortAudioInitGuard() {
+            std::lock_guard<std::mutex> lock(mutex_);
+            if (refCount_++ == 0) {
+                PaError err = Pa_Initialize();
+                if (err != paNoError) {
+                    --refCount_;
+                    throw std::runtime_error(std::string("Failed to initialize PortAudio: ") +
+                                           Pa_GetErrorText(err));
+                }
+            }
+        }
+
+        ~PortAudioInitGuard() {
+            std::lock_guard<std::mutex> lock(mutex_);
+            if (--refCount_ == 0) {
+                Pa_Terminate();
+            }
+        }
+
+        // Non-copyable, non-movable
+        PortAudioInitGuard(const PortAudioInitGuard&) = delete;
+        PortAudioInitGuard& operator=(const PortAudioInitGuard&) = delete;
+
+    private:
+        static std::mutex mutex_;
+        static int refCount_;
+    };
+
+    std::mutex PortAudioInitGuard::mutex_;
+    int PortAudioInitGuard::refCount_ = 0;
+}  // anonymous namespace
 
 AudioCapture::AudioCapture(const AudioConfig& config)
     : config_(config), stream_(nullptr), isCapturing_(false) {
@@ -13,14 +53,15 @@ AudioCapture::~AudioCapture() {
     if (stream_) {
         Pa_CloseStream(stream_);
     }
-    Pa_Terminate();
+    // PortAudio termination is handled by RAII guard
 }
 
 bool AudioCapture::initialize() {
-    PaError err = Pa_Initialize();
-    if (err != paNoError) {
-        std::cerr << "[AudioCapture] Failed to initialize: "
-                  << Pa_GetErrorText(err) << std::endl;
+    // Initialize PortAudio using RAII guard to prevent multiple init/terminate issues
+    try {
+        static thread_local PortAudioInitGuard paGuard;
+    } catch (const std::runtime_error& e) {
+        std::cerr << "[AudioCapture] " << e.what() << std::endl;
         return false;
     }
 
@@ -38,7 +79,7 @@ bool AudioCapture::initialize() {
         Pa_GetDeviceInfo(inputParams.device)->defaultLowInputLatency;
     inputParams.hostApiSpecificStreamInfo = nullptr;
 
-    err = Pa_OpenStream(
+    PaError err = Pa_OpenStream(
         &stream_,
         &inputParams,
         nullptr,  // No output
@@ -96,6 +137,7 @@ bool AudioCapture::stop() {
 }
 
 void AudioCapture::setCallback(AudioCallback callback) {
+    std::lock_guard<std::mutex> lock(callbackMutex_);
     callback_ = std::move(callback);
 }
 
@@ -108,6 +150,9 @@ int AudioCapture::audioCallback(
     void* userData
 ) {
     auto* self = static_cast<AudioCapture*>(userData);
+
+    // Protect callback access from race conditions
+    std::lock_guard<std::mutex> lock(self->callbackMutex_);
 
     if (!self->callback_) {
         return paContinue;
@@ -127,24 +172,35 @@ int AudioCapture::audioCallback(
 std::vector<std::string> AudioCapture::getInputDevices() {
     std::vector<std::string> devices;
 
-    Pa_Initialize();
-    int numDevices = Pa_GetDeviceCount();
+    // Use RAII guard for safe PortAudio initialization
+    try {
+        PortAudioInitGuard paGuard;
 
-    for (int i = 0; i < numDevices; i++) {
-        const PaDeviceInfo* deviceInfo = Pa_GetDeviceInfo(i);
-        if (deviceInfo->maxInputChannels > 0) {
-            devices.push_back(deviceInfo->name);
+        int numDevices = Pa_GetDeviceCount();
+        for (int i = 0; i < numDevices; i++) {
+            const PaDeviceInfo* deviceInfo = Pa_GetDeviceInfo(i);
+            if (deviceInfo && deviceInfo->maxInputChannels > 0) {
+                devices.push_back(deviceInfo->name);
+            }
         }
+    } catch (const std::runtime_error& e) {
+        std::cerr << "[AudioCapture::getInputDevices] " << e.what() << std::endl;
     }
 
-    Pa_Terminate();
     return devices;
 }
 
 int AudioCapture::getDefaultInputDevice() {
-    Pa_Initialize();
-    int device = Pa_GetDefaultInputDevice();
-    Pa_Terminate();
+    int device = paNoDevice;
+
+    // Use RAII guard for safe PortAudio initialization
+    try {
+        PortAudioInitGuard paGuard;
+        device = Pa_GetDefaultInputDevice();
+    } catch (const std::runtime_error& e) {
+        std::cerr << "[AudioCapture::getDefaultInputDevice] " << e.what() << std::endl;
+    }
+
     return device;
 }
 

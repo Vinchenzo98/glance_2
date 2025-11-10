@@ -1,4 +1,5 @@
 #include "PubSubServer.h"
+#include "utils/Base64.h"
 #include <nlohmann/json.hpp>
 #include <iostream>
 #include <thread>
@@ -50,10 +51,11 @@ void WebSocketSession::send(const std::string& message) {
 
 void WebSocketSession::onMessage(const BrokerMessage& message) {
     // Convert broker message to JSON
+    // Binary data must be Base64-encoded for JSON transport
     json msg = {
         {"type", "message"},
         {"topic", message.topic},
-        {"data", message.data},  // Note: will be binary, needs base64 encoding
+        {"data", utils::Base64::encode(message.data)},
         {"publisherId", message.publisherId},
         {"timestamp", message.timestamp}
     };
@@ -117,10 +119,22 @@ void WebSocketSession::doWrite() {
 
 void WebSocketSession::handleMessage(const std::string& message) {
     try {
+        // Parse JSON with exception handling
         json msg = json::parse(message);
+
+        // Validate required fields
+        if (!msg.contains("type") || !msg["type"].is_string()) {
+            std::cerr << "[WebSocketSession] Invalid message: missing or invalid 'type' field" << std::endl;
+            return;
+        }
+
         std::string type = msg["type"];
 
         if (type == "subscribe") {
+            if (!msg.contains("topic") || !msg["topic"].is_string()) {
+                std::cerr << "[WebSocketSession] Subscribe missing 'topic' field" << std::endl;
+                return;
+            }
             std::string topic = msg["topic"];
             broker_->subscribe(topic, shared_from_this());
 
@@ -132,24 +146,41 @@ void WebSocketSession::handleMessage(const std::string& message) {
             send(response.dump());
 
         } else if (type == "unsubscribe") {
+            if (!msg.contains("topic") || !msg["topic"].is_string()) {
+                std::cerr << "[WebSocketSession] Unsubscribe missing 'topic' field" << std::endl;
+                return;
+            }
             std::string topic = msg["topic"];
             broker_->unsubscribe(topic, clientId_);
 
         } else if (type == "publish") {
+            if (!msg.contains("topic") || !msg["topic"].is_string()) {
+                std::cerr << "[WebSocketSession] Publish missing 'topic' field" << std::endl;
+                return;
+            }
+            if (!msg.contains("data") || !msg["data"].is_string()) {
+                std::cerr << "[WebSocketSession] Publish missing or invalid 'data' field" << std::endl;
+                return;
+            }
             std::string topic = msg["topic"];
-            // TODO: Decode base64 data
-            std::vector<uint8_t> data; // Placeholder
+            // Decode Base64-encoded data from client
+            std::string encodedData = msg["data"];
+            std::vector<uint8_t> data = utils::Base64::decode(encodedData);
             broker_->publish(topic, data, clientId_);
 
         } else if (type == "ping") {
             // Respond with pong
             json response = {
                 {"type", "pong"},
-                {"timestamp", msg["timestamp"]}
+                {"timestamp", msg.value("timestamp", 0)}
             };
             send(response.dump());
         }
 
+    } catch (const json::parse_error& e) {
+        std::cerr << "[WebSocketSession] JSON parse error: " << e.what() << std::endl;
+    } catch (const json::type_error& e) {
+        std::cerr << "[WebSocketSession] JSON type error: " << e.what() << std::endl;
     } catch (const std::exception& e) {
         std::cerr << "[WebSocketSession] Message handling error: " << e.what() << std::endl;
     }

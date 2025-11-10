@@ -5,6 +5,11 @@ set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
+# Enable Qt's automatic MOC, RCC, and UIC processing
+set(CMAKE_AUTOMOC ON)
+set(CMAKE_AUTORCC ON)
+set(CMAKE_AUTOUIC ON)
+
 # Find packages
 find_package(Qt6 REQUIRED COMPONENTS Core Widgets Network WebSockets)
 find_package(Boost REQUIRED COMPONENTS system thread)
