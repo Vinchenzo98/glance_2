@@ -1,0 +1,193 @@
+# CMake build artifacts
+build/
+cmake-build-*/
+CMakeCache.txt
+CMakeFiles/
+cmake_install.cmake
+Makefile
+*.cmake
+!CMakeLists.txt
+
+# Build outputs
+*.out
+*.exe
+*.app
+*.so
+*.dylib
+*.dll
+*.a
+*.lib
+
+# Compiled Object files
+*.o
+*.obj
+*.lo
+*.slo
+
+# Precompiled Headers
+*.gch
+*.pch
+
+# Compiled Dynamic libraries
+*.so.*
+*.dylib.*
+
+# Executables
+AudioAssistant
+AudioServer
+AudioAssistantTests
+*.exe.manifest
+*.exe.config
+
+# Qt generated files
+moc_*.cpp
+moc_*.h
+qrc_*.cpp
+ui_*.h
+*.moc
+*.qm
+.qmake.stash
+
+# Qt Creator files
+*.pro.user
+*.pro.user.*
+*.autosave
+CMakeLists.txt.user*
+
+# IDE specific files
+.vscode/
+.vs/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+
+# Visual Studio
+*.suo
+*.user
+*.userosscache
+*.sln.docstates
+*.VC.db
+*.VC.VC.opendb
+[Dd]ebug/
+[Rr]elease/
+x64/
+x86/
+[Bb]in/
+[Oo]bj/
+ipch/
+*.opensdf
+*.sdf
+*.cachefile
+*.VC.db
+*.VC.VC.opendb
+
+# Xcode
+*.xcodeproj/
+*.xcworkspace/
+xcuserdata/
+*.xcscmblueprint
+
+# CLion
+.idea/
+
+# Code::Blocks
+*.depend
+*.layout
+*.cbp
+
+# Conan
+conaninfo.txt
+conanbuildinfo.*
+conan.lock
+
+# vcpkg
+vcpkg_installed/
+
+# Test results
+Testing/
+test_results/
+*.log
+
+# Coverage
+*.gcda
+*.gcno
+*.gcov
+coverage/
+*.info
+
+# Profiling
+*.prof
+gmon.out
+callgrind.out.*
+perf.data*
+
+# Documentation
+doc/html/
+doc/latex/
+Doxyfile.bak
+
+# Package files
+*.tar.gz
+*.zip
+*.7z
+
+# Backup files
+*.bak
+*.orig
+*~
+
+# Core dumps
+core
+core.*
+
+# Temporary files
+*.tmp
+*.temp
+
+# Third party
+third_party/*
+!third_party/.gitkeep
+
+# Build artifacts specific to this project
+AudioAssistant.dir/
+AudioServer.dir/
+AudioAssistantTests.dir/
+
+# Compile commands for language servers
+compile_commands.json
+.cache/
+
+# CTest
+CTestTestfile.cmake
+DartConfiguration.tcl
+
+# Audio/Media files (in case accidentally added)
+*.wav
+*.mp3
+*.ogg
+*.flac
+*.aac
+*.m4a
+*.wma
+
+# Environment files
+.env
+.env.local
+.env.*.local
+
+# OS specific
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+.AppleDouble
+.LSOverride
+._*
+.Spotlight-V100
+.Trashes
+
+# Network debugging
+*.pcap
+*.pcapng
