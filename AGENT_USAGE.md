@@ -7,7 +7,8 @@
    - Document what was completed
    - Share with other agents for context continuity
 
-## Agent Assignment Strategy
+## Agent Assignment Strategy/co
+
 
 ### Scaffolding Agent
 **Use for:** Building project structure

@@ -1,0 +1,9 @@
+{
+  "dependencies": [
+    "fmt",
+    "portaudio",
+    "openssl",
+    "nlohmann-json",
+    "gtest"
+  ]
+}
