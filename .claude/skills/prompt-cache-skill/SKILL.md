@@ -3,8 +3,7 @@ name: prompt-caching-skill
 description: This skill caches prompts to save tokens, use this at the beginning of each phase to cache architecture and project plan md files
 ---
 
-# Your Skill Name
-Prompt caching skill
+# Prompt Caching skill
 
 ## Instructions
 1 - Use Quick search to find relevant .md files
@@ -21,39 +20,15 @@ Prompt caching skill
 Find the files to store in prompt cache using grep:
 
 ```bash
-grep -i "revenue" reference/finance.md
-grep -i "pipeline" reference/sales.md
-grep -i "api usage" reference/product.md
+grep -i "architecture phase 1" ../../ARCHITECTURE_PHASE1.md
+grep -i "pipeline"  ../../ARCHITECTURE_PHASE2.md
+grep -i "project plan" ../../PROJECT_PLAN.md
 ```
 
-
-## Prompt cache
-
-Run the curl command to cache prompt to save tokens
+## Run prompt cache script
 
 ```bash
-
-    curl https://api.anthropic.com/v1/messages \
-  -H "content-type: application/json" \
-  -H "x-api-key: $ANTHROPIC_API_KEY" \
-  -H "anthropic-version: 2023-06-01" \
-  -d '{
-    "model": "claude-sonnet-4-20250514",
-    "max_tokens": 1024,
-    "system": [
-      {
-        "type": "text",
-        "text": "'"$CACHED_MD_FILES"'",
-        "cache_control": {"type": "ephemeral"}
-      }
-    ],
-    "messages": [
-      {
-        "role": "user",
-        "content": "Analyze the major themes in Pride and Prejudice."
-      }
-    ]
-  }'
+ bash ./cache_docs.sh
 ```
 
 Do not change or add flags to these commands
