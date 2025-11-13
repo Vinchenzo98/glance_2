@@ -9,7 +9,6 @@
 
 ## Agent Assignment Strategy/co
 
-
 ### Scaffolding Agent
 **Use for:** Building project structure
 - Create directory structure
@@ -45,9 +44,36 @@
 3. Continue from last documented phase summary
 4. Document the agent switch in the phase summary
 
-## Workflow Example
+
+
+
+## Workflow Example 
+
+### Phase 1 - Scaffolding and Architecture
 ```
-Phase 1 Start → Scaffolding Agent → Phase 1 Summary → 
-Phase 2 Start → Coding Agent → Debugging Agent (if needed) → 
-Code Review Agent → Phase 2 Summary → Phase 3 Start...
+Start Project
+    ↓
+Scaffolding Agent
+    ↓
+Generate Phase 1 Summary
+```
+
+
+### Phase X - Implementation Loop
+```
+
+Begin Phase X
+    ↓
+Coding Agent
+    ↓
+[Has bugs?] → Yes → Debugging Agent → Return to Coding Agent
+    ↓ No
+Code Review Agent
+    ↓
+Generate Phase X Summary
+    ↓
+[More phases?] → Yes → Next Phase
+    ↓ No
+Project Complete
+
 ```

@@ -8,6 +8,7 @@ description: This skill caches prompts to save tokens, use this at the beginning
 ## Instructions
 1 - Use Quick search to find relevant .md files
 2 - Cache the .md files using curl api call
+3 - Re cache these documents when the ttl for the cached prompt runs past 1h 
 
 ## Relevant documentation
 

@@ -21,6 +21,7 @@ curl https://api.anthropic.com/v1/messages \
     "system": [
       {
         "type": "text",
+        ttl: "1h",
         "text": "'"$CACHED_MD_FILES"'",
         "cache_control": {"type": "ephemeral"}
       }

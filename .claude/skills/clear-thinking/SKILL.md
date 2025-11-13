@@ -4,7 +4,6 @@ description: This skill clears thinking tokens up to two turns
 ---
 
 # Clear thinking skill
-Prompt caching skill
 
 ## Instructions
 1 - Run the clear-thinking.sh to clear thinking tokens
