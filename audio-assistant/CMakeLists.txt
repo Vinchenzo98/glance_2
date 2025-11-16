@@ -1,9 +1,23 @@
 cmake_minimum_required(VERSION 3.20)
+
+# Set toolchain file BEFORE project()
+set(CMAKE_TOOLCHAIN_FILE "C:/Users/vinny/vcpkg/scripts/buildsystems/vcpkg.cmake")
+
+# Compiler - Using Clang
+set(CMAKE_C_COMPILER "C:/Program Files/LLVM/bin/clang.exe")
+set(CMAKE_CXX_COMPILER "C:/Program Files/LLVM/bin/clang++.exe")
+
+# Alternative: MinGW (commented out)
+# set($ENV{CXX} "C:/MinGW/bin/g++.exe")
+# set($ENV{CMAKE_C_COMPILER}  "C:/MinGW/bin/gcc.exe")
+
+
 project(AudioAssistant VERSION 1.0.0 LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
+
 
 # Enable Qt's automatic MOC, RCC, and UIC processing
 set(CMAKE_AUTOMOC ON)
@@ -76,3 +90,4 @@ target_link_libraries(AudioServer
 # Tests
 enable_testing()
 add_subdirectory(tests)
+find_package(GTest CONFIG REQUIRED)

@@ -1,20 +1,66 @@
 # Audio Assistant - Quick Start Guide
 
 ## 🚀 Installation
-Install Dependencies
+### Pre requesites
 
-## Windows (using vcpkg):
-bash vcpkg install qt6 boost portaudio openssl nlohmann-json gtest
+CMake 
+https://cmake.org/download/
 
-## Linux (Ubuntu/Debian):
-bashsudo apt-get install qt6-base-dev qt6-websockets-dev libboost-all-dev \
-portaudio19-dev libssl-dev nlohmann-json3-dev libgtest-dev
+Git
+https://git-scm.com/install/
 
-# macOS (Homebrew):
-bashbrew install qt@6 boost portaudio openssl nlohmann-json googletest
+
+
+## Windows Install:
+
+### Windows Specific Packages
+
+**C++ compiler - VSCode, Visual Studio**
+https://code.visualstudio.com/docs/languages/cpp
+
+**vcpkg**
+https://learn.microsoft.com/en-us/vcpkg/get_started/get-started?pivots=shell-powershell
+
+**Chocholatley**
+https://chocolatey.org/install
+
+**Ninja**
+https://github.com/ninja-build/ninja/wiki/Pre-built-Ninja-packages
+choco install ninja
+
+
+### C++ Compiler
+#### LLVM/Clang Compiler
+
+Download and install LLVM (includes Clang)
+`https://github.com/llvm/llvm-project/releases`
+
+**OR**
+#### via winget
+```winget install --id=LLVM.LLVM```
+
+**OR**
+#### Add to SYSTEM PATH in env variables
+`C:/Program Files/LLVM/bin`
+
+#### CMAKELIST.txt
+**Ensure Cmake has been run in the project and copy below into CMAKELIST.txt**
+
+- C Compiler: ```set(CMAKE_C_COMPILER "C:/Program Files/LLVM/bin/clang.exe")```
+- C++ Compiler: ```set(CMAKE_CXX_COMPILER "C:/Program Files/LLVM/bin/clang++.exe")```
+
+
+Ensure LLVM is installed at this location, or update the paths in [audio-assistant/CMakeLists.txt](audio-assistant/CMakeLists.txt).
+
+### Installation
+
+```vcpkg install qt boost portaudio openssl nlohmann-json gtest```
+
+**Note:** This will take 15-30 minutes as Qt and dependencies are built from source.
+
 
 # 🔨 Build
-bash cd C:\Users\vinny\Desktop\glance2\audio-assistant
+bash cd C:\path\to\project\glance2\audio-assistant
 mkdir build && cd build
 cmake ..
 cmake --build . --config Release
