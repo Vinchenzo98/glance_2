@@ -11,36 +11,35 @@ https://git-scm.com/install/
 
 
 
-## Windows Install:
+## Windows Setup:
 
 ### Windows Specific Packages
 
-**C++ compiler - VSCode, Visual Studio**
+#### C++ compiler - VSCode, Visual Studio**
 https://code.visualstudio.com/docs/languages/cpp
 
-**vcpkg**
+#### vcpkg
 https://learn.microsoft.com/en-us/vcpkg/get_started/get-started?pivots=shell-powershell
 
-**Chocholatley**
+#### Chocholatley
 https://chocolatey.org/install
 
-**Ninja**
-https://github.com/ninja-build/ninja/wiki/Pre-built-Ninja-packages
-choco install ninja
-
+#### Ninja*
+`https://github.com/ninja-build/ninja/wiki/Pre-built-Ninja-packages`
+**OR**
+```choco install ninja```
 
 ### C++ Compiler
 #### LLVM/Clang Compiler
 
-Download and install LLVM (includes Clang)
+**Download and install Clang via LLVM**
 `https://github.com/llvm/llvm-project/releases`
 
 **OR**
 #### via winget
 ```winget install --id=LLVM.LLVM```
 
-**OR**
-#### Add to SYSTEM PATH in env variables
+#### Add to LLVM to SYSTEM PATH in env variables
 `C:/Program Files/LLVM/bin`
 
 #### CMAKELIST.txt
@@ -52,11 +51,31 @@ Download and install LLVM (includes Clang)
 
 Ensure LLVM is installed at this location, or update the paths in [audio-assistant/CMakeLists.txt](audio-assistant/CMakeLists.txt).
 
-### Installation
+### Project Dependencies
 
-```vcpkg install qt boost portaudio openssl nlohmann-json gtest```
+#### Step 1
+**Install audio, SSL and Testing packages**
+```vcpkg install boost portaudio openssl nlohmann-json gtest```
 
-**Note:** This will take 15-30 minutes as Qt and dependencies are built from source.
+#### Step 2
+**Download Community Qt 6**
+`https://www.qt.io/download-qt-installer-oss`
+
+- Sign up and make an account
+- Download the install and sign in
+- Tick Latest Qt Version (currently 6.10.0)
+
+![Latest Qt Version](image-1.png)
+
+- Tick the following packages
+`QtWebsockets, QtCore, QtWidgets, QtGui, QtNetwork`
+
+**When installing Qt6 make sure QtWebsockets is ticked**
+![Download page for ](image.png)
+
+
+**Note:** 
+Installing Qt 6 will take 15-30 minutes as Qt and dependencies are built from source.
 
 
 # 🔨 Build

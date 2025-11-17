@@ -1,0 +1,10 @@
+{
+    "cmake.sourceDirectory": "C:/Users/vinny/Desktop/glance2/audio-assistant",
+     "cmake.configureSettings": {
+        "CMAKE_PREFIX_PATH": "C:/Qt/6.10.0/mingw_64"
+    },
+    "cmake.generator": "MinGW Makefiles",
+    "cmake.additionalCompilerSearchDirs": [
+        "C:/Qt/6.10.0/mingw_64/bin"
+    ]
+}
