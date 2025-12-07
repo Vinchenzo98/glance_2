@@ -1,146 +1,210 @@
-# Audio Assistant - Quick Start Guide
+🧰 1. Prerequisites
 
-## 🚀 Installation
-### Pre requesites
+You must install the following:
 
-CMake 
+CMake
+
 https://cmake.org/download/
 
 Git
-https://git-scm.com/install/
 
+https://git-scm.com/downloads
 
+C++ Compiler Options
 
-## Windows Setup:
+Use one of the following (recommended in order):
 
-### Windows Specific Packages
+Visual Studio with MSVC
+https://visualstudio.microsoft.com/downloads/
 
-#### C++ compiler - VSCode, Visual Studio**
-https://code.visualstudio.com/docs/languages/cpp
+LLVM / Clang
+https://github.com/llvm/llvm-project/releases
 
-#### vcpkg
-https://learn.microsoft.com/en-us/vcpkg/get_started/get-started?pivots=shell-powershell
+MinGW-w64 (if you prefer GCC on Windows)
+https://www.mingw-w64.org/
 
-#### Chocholatley
+🪟 2. Windows Setup
+2.1. Required Packages
+vcpkg (recommended)
+
+Used to install audio + helper libraries.
+
+Install guide:
+https://learn.microsoft.com/en-us/vcpkg/get_started
+
+Clone & bootstrap:
+
+git clone https://github.com/microsoft/vcpkg
+cd vcpkg
+bootstrap-vcpkg.bat
+
+Chocolatey (optional, but useful)
+
 https://chocolatey.org/install
 
-#### Ninja*
-`https://github.com/ninja-build/ninja/wiki/Pre-built-Ninja-packages`
-**OR**
-```choco install ninja```
+Ninja (faster CMake builds)
 
-### C++ Compiler
-#### LLVM/Clang Compiler
+Install via Chocolatey:
 
-**Download and install Clang via LLVM**
-`https://github.com/llvm/llvm-project/releases`
-
-**OR**
-#### via winget
-```winget install --id=LLVM.LLVM```
-
-#### Add to LLVM to SYSTEM PATH in env variables
-`C:/Program Files/LLVM/bin`
-
-#### CMAKELIST.txt
-**Ensure Cmake has been run in the project and copy below into CMAKELIST.txt**
-
-- C Compiler: ```set(CMAKE_C_COMPILER "C:/Program Files/LLVM/bin/clang.exe")```
-- C++ Compiler: ```set(CMAKE_CXX_COMPILER "C:/Program Files/LLVM/bin/clang++.exe")```
+choco install ninja
 
 
-Ensure LLVM is installed at this location, or update the paths in [audio-assistant/CMakeLists.txt](audio-assistant/CMakeLists.txt).
+or download from:
+https://github.com/ninja-build/ninja/releases
 
-### Project Dependencies
+🎤 3. Install Project Dependencies
 
-#### Step 1
-**Install audio, SSL and Testing packages**
-```vcpkg install boost portaudio openssl nlohmann-json gtest```
+We need:
 
-#### Step 2
-**Download Community Qt 6**
-`https://www.qt.io/download-qt-installer-oss`
+PortAudio → for microphone recording
 
-- Sign up and make an account
-- Download the install and sign in
-- Tick Latest Qt Version (currently 6.10.0)
+Whisper.cpp → for on-device transcription
 
-![Latest Qt Version](image-1.png)
+nlohmann-json (optional)
 
-- Tick the following packages
-`QtWebsockets, QtCore, QtWidgets, QtGui, QtNetwork`
+OpenSSL (optional, for networking features)
 
-**When installing Qt6 make sure QtWebsockets is ticked**
-![Download page for ](image.png)
+Install via vcpkg:
+vcpkg install portaudio nlohmann-json openssl
 
+Clone Whisper.cpp
 
-**Note:** 
-Installing Qt 6 will take 15-30 minutes as Qt and dependencies are built from source.
+Either include it as a submodule or download:
+
+git clone https://github.com/ggerganov/whisper.cpp
 
 
-# 🔨 Build
-bash cd C:\path\to\project\glance2\audio-assistant
+Then download a model:
+
+cd whisper.cpp/models
+./download-ggml-model.sh base.en
+
+
+Windows (PowerShell):
+
+.\models\download-ggml-model.ps1 base.en
+
+🖼️ 4. (Optional) GUI Framework Setup
+
+If your desktop app includes a GUI, choose one:
+
+Qt 6 (recommended)
+
+Download installer:
+https://www.qt.io/download-qt-installer-oss
+
+Select:
+
+Qt 6.x.x
+
+QtCore / QtGui / QtWidgets (minimal needed)
+
+OR use ImGui, SDL2, wxWidgets, or pure CLI.
+⚙️ 5. Configure Your CMake Project
+
+Here is the recommended CMakeLists.txt structure:
+
+cmake_minimum_required(VERSION 3.25)
+project(WhisperDesktopApp CXX)
+
+set(CMAKE_CXX_STANDARD 17)
+
+# vcpkg integration
+set(CMAKE_TOOLCHAIN_FILE "C:/path/to/vcpkg/scripts/buildsystems/vcpkg.cmake")
+
+# PortAudio
+find_package(portaudio CONFIG REQUIRED)
+
+# Whisper.cpp
+add_subdirectory(external/whisper.cpp)
+
+add_executable(WhisperApp
+    src/main.cpp
+    src/AudioRecorder.cpp
+    src/AudioRecorder.h
+)
+
+target_link_libraries(WhisperApp
+    PRIVATE portaudio
+    PRIVATE whisper
+)
+
+🔨 6. Build the Project
+cd C:\path\to\WhisperDesktopApp
 mkdir build && cd build
-cmake ..
+cmake .. -G Ninja
 cmake --build . --config Release
 
-# ▶️ Run
-Terminal 1 - Start Server:
-bash.\AudioServer.exe
-Terminal 2 - Start Client:
-bash.\AudioAssistant.exe
+▶️ 7. Run the App
 
-# 🎙️ Using the App
+Your app will record and transcribe:
 
-Check Connection - Status should show green "Connected"
-Click "Start Capture" - Begin streaming audio
-Click "Stop Capture" - End streaming
-
-Target Latency: < 100ms
-
-# 🐛 Common Issues
-Port Already in Use
-bash# Windows
-netstat -ano | findstr :8080
+./WhisperApp.exe
 
 
-# Kill process or change port in PubSubServer.cpp
-Can't Connect to Server
+Typical flow inside app:
 
-# Start server first
+Start microphone capture
 
-Check firewall (allow port 8080)
-Verify URL: ws://localhost:8080
+Save raw PCM audio (16 kHz recommended)
 
-# No Audio Device
+Pass audio buffer → Whisper
 
-Check microphone is connected
-Grant microphone permissions
-Verify device in system settings
+Receive transcription text
 
-# High Latency (>100ms)
+Display it on UI or save to file
 
-Reduce buffer size in AudioCapture.h (try 256 instead of 512)
-Use wired network
-Close other audio applications
+📈 8. Recommended Audio Settings (for Whisper)
+Setting	Value
+Sample Rate	16,000 Hz
+Channels	Mono
+Format	16-bit PCM (signed)
+Buffer Size	256–512 frames
+🐛 9. Common Issues
+PortAudio: No Audio Device
 
-CMake Can't Find Qt
-bashcmake .. -DCMAKE_PREFIX_PATH="C:/Qt/6.5.0/msvc2019_64"
+Ensure microphone permissions are enabled
 
-# ✅ Testing
-bash# Run all tests
+Check Windows "Input device" settings
+
+Try WASAPI instead of DirectSound
+
+Whisper: Model Not Found
+
+Ensure the model file exists:
+
+./external/whisper.cpp/models/ggml-base.en.bin
+
+CMake Cannot Find PortAudio
+
+Use:
+
+cmake .. -DCMAKE_TOOLCHAIN_FILE=C:/vcpkg/scripts/buildsystems/vcpkg.cmake
+
+🧪 10. Testing (optional)
+
+Add tests using CTest:
+
 ctest --output-on-failure
 
-# Run specific test
-ctest -R AudioCaptureTest --verbose
+📝 Success Checklist
 
-# 📝 Success Checklist
+✔ Project builds
+✔ Microphone records audio
+✔ Whisper loads model
+✔ Transcription appears
+✔ Latency < 300–500ms (depends on model & hardware)
 
- Server starts without errors
- Client connects (green status)
- Audio capture works
- Latency < 100ms
- All tests pass
+Want Me to Generate Code?
 
+I can generate:
 
-Need Help? Check logs in console output and Activity Log panel.
+✅ AudioRecorder.cpp and AudioRecorder.h
+✅ PortAudio recording loop
+✅ Whisper transcription C++ code
+✅ Full working main.cpp
+✅ GUI version using Qt
+
+Just say:
+"Generate the full C++ example code" or
+"Make a Qt GUI version"

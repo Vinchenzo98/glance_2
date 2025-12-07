@@ -6,7 +6,13 @@
       "Bash(if not exist build mkdir build)",
       "Bash(install:*)",
       "Bash(cmake:*)",
-      "Bash(g++:*)"
+      "Bash(g++:*)",
+      "Bash(tree:*)",
+      "Bash(powershell -Command \"Get-ChildItem -Recurse -Name\")",
+      "Bash(test:*)",
+      "Bash(powershell -Command:*)",
+      "Bash(where:*)",
+      "Bash(del vcpkg-configuration.json)"
     ],
     "deny": [],
     "ask": []

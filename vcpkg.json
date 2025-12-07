@@ -1,0 +1,14 @@
+{
+  "name": "glance",
+  "version": "0.1.0",
+  "description": "C++ Desktop AI Assistant with Voice Interaction",
+  "dependencies": [
+    "qtbase",
+    "qtmultimedia",
+    "portaudio",
+    "nlohmann-json",
+    "spdlog",
+    "cpp-httplib",
+    "gtest"
+  ]
+}
